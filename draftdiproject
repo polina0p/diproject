@@ -1,0 +1,123 @@
+import React, { useState, useEffect } from "react";
+
+const API_URL = "http://localhost:3000"; 
+
+export default function App() {
+  const [userId, setUserId] = useState("");
+  const [password, setPassword] = useState("");
+  const [authMessage, setAuthMessage] = useState("");
+
+  const [shaText, setShaText] = useState("");
+  const [shaDifficulty, setShaDifficulty] = useState(1);
+
+  const [triggeredDifficulty, setTriggeredDifficulty] = useState(1);
+
+  const [response, setResponse] = useState("");
+
+  // регистрация
+  const register = async () => {
+    const res = await fetch(`${API_URL}/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: Number(userId), password })
+    });
+
+    const data = await res.json();
+    setAuthMessage(data.message);
+  };
+
+  // SHA задача
+  const createSha = async () => {
+    const res = await fetch(`${API_URL}/sha`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: Number(userId),
+        text: shaText,
+        difficulty: Number(shaDifficulty)
+      })
+    });
+
+    const data = await res.json();
+    setResponse(data.message);
+  };
+
+  // Triggered задача
+  const createTriggered = async () => {
+    const res = await fetch(`${API_URL}/triggered`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: Number(userId),
+        difficulty: Number(triggeredDifficulty)
+      })
+    });
+
+    const data = await res.json();
+    setResponse(data.message);
+  };
+
+  return (
+    <div style={{ padding: 30, fontFamily: "Arial" }}>
+      <h1>Distributed Tasks UI</h1>
+
+      {/* Регистрация */}
+      <section style={{ marginBottom: 30 }}>
+        <h2>Регистрация</h2>
+        <input
+          placeholder="User ID"
+          value={userId}
+          onChange={(e) => setUserId(e.target.value)}
+        />
+        <input
+          placeholder="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <button onClick={register}>Register</button>
+        <p>{authMessage}</p>
+      </section>
+
+      {/* SHA */}
+      <section style={{ marginBottom: 30 }}>
+        <h2>SHA Task</h2>
+        <input
+          placeholder="Text"
+          value={shaText}
+          onChange={(e) => setShaText(e.target.value)}
+        />
+        <select
+          value={shaDifficulty}
+          onChange={(e) => setShaDifficulty(e.target.value)}
+        >
+          <option value={1}>1</option>
+          <option value={2}>2</option>
+          <option value={3}>3</option>
+          <option value={4}>4</option>
+        </select>
+        <button onClick={createSha}>Create SHA Task</button>
+      </section>
+
+      {/* Triggered */}
+      <section style={{ marginBottom: 30 }}>
+        <h2>Triggered Task (простые числа)</h2>
+        <select
+          value={triggeredDifficulty}
+          onChange={(e) => setTriggeredDifficulty(e.target.value)}
+        >
+          <option value={1}>1 (0-100)</option>
+          <option value={2}>2 (0-1000)</option>
+          <option value={3}>3 (0-10000)</option>
+        </select>
+        <button onClick={createTriggered}>Create Triggered Task</button>
+      </section>
+
+      {/* Ответ */}
+      <section>
+        <h2>Ответ сервера</h2>
+        <p>{response}</p>
+      </section>
+    </div>
+  );
+}
